@@ -49,7 +49,7 @@ public class Robot {
         flywheel = new Flywheel(hardwareMap);
         shootCount = new ElapsedTime();
         turret = new Turret(hardwareMap);
-        axon = hardwareMap.get(AnalogInput.class, "axon");
+        axon = hardwareMap.get(AnalogInput.class, "turret_encoder");
     }
     //teleop
 
@@ -134,7 +134,7 @@ public class Robot {
             case INTAKE:
                 runIntake();
                 closeStopper();
-                gateDown();
+                gateUp();
                 break;
         }
     }
