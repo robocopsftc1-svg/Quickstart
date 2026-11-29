@@ -1,15 +1,21 @@
 package org.firstinspires.ftc.teamcode.subsystems.Turret;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PwmControl;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.HardwareNames;
+import org.firstinspires.ftc.teamcode.subsystems.Localization.PinpointPose;
 
 //for now the code should be for the temporary fixed angle shooter with a single motor spinning the wheel out and the turret rotates
 //motor that shoots: shooter_driver
@@ -32,10 +38,10 @@ public class Shooter {
     private DcMotor shooter_driver_two;
     private DcMotor shooter_spin;
     private double power = 0.0;
-    private CRServo turret_left;
-    private CRServo turret_right;
+    private Servo turret_left;
+    private Servo turret_right;
 
-    public static double GEAR_RATIO = 3.0;     // e.g., 3.0 means servo spins 3 times per 1 turret rotation
+    //public static double GEAR_RATIO = 3.0;     // e.g., 3.0 means servo spins 3 times per 1 turret rotation
     public static double kP = 0.015;           // Proportional gain (increase if too slow, decrease if oscillating)
     public static double MAX_VOLTAGE = 3.3;    // Exact max voltage from your Axon analog wire
     public static double DEADBAND_DEG = 1.5;   // Stop moving when within +/- 1.5 degrees
@@ -45,14 +51,39 @@ public class Shooter {
     private int wrapCount = 0;
 
 
+    // Aim points (inches, same frame as the robot pose). Low point while y < 72, high point above.
+    private static final double LOW_X = 55.0, LOW_Y = 48.0;
+    private static final double HIGH_X = 55.0, HIGH_Y = 96.0;
+    private static final double SWITCH_Y = 72.0;
+    private static final double SWITCH_BAND = 2.0; // hysteresis so it doesn't flip while y wobbles
 
+    private static final double SERVO_RANGE_DEG = 350.0; // 500-2500 us
+    private static final double GEAR_RATIO = 48.0 / 96.0; // turret deg per servo deg
+    private static final double FORWARD_POSITION = 0.545; // servo position for straight forward
+    private static final boolean INVERT = true;
+    private static final double LIMIT_DEG = 135.0; // wanted limit either side
+
+
+    private boolean aimHigh = false;
 
     public Shooter(HardwareMap hardwareMap){
         shooter_driver = hardwareMap.get(DcMotor.class, HardwareNames.SHOOTER_DRIVER);
         shooter_driver_two = hardwareMap.get(DcMotor.class, "shooter_counter");
         //shooter_spin = hardwareMap.get(DcMotor.class, HardwareNames.SHOOTER_SPIN);
-        turret_left = hardwareMap.get(CRServo.class, HardwareNames.SHOOTER_LEFTSPIN);
-        turret_right = hardwareMap.get(CRServo.class, HardwareNames.SHOOTER_RIGHTSPIN);
+        turret_left = hardwareMap.get(Servo.class, HardwareNames.SHOOTER_LEFTSPIN);
+        turret_right = hardwareMap.get(Servo.class, HardwareNames.SHOOTER_RIGHTSPIN);
+
+        turret_left.setDirection(Servo.Direction.REVERSE);
+        turret_right.setDirection(Servo.Direction.FORWARD);
+        for (Servo s : new Servo[]{turret_left, turret_right})
+        {
+            if (s instanceof ServoImplEx)
+            {
+                ((ServoImplEx) s).setPwmRange(new PwmControl.PwmRange(500, 2500));
+            }
+        }
+        turret_left.setPosition(FORWARD_POSITION);
+        turret_right.setPosition(FORWARD_POSITION);
     }
 
     //public void spinShooting() {setPower(SHOOTER_POWER);}
@@ -98,10 +129,41 @@ public class Shooter {
         return Math.max(-1.0, Math.min(1.0, power));
     }
 
-    public void setServoPower(double p){
-        turret_right.setPower(p);
-        turret_left.setPower(p);
+
+
+
+    public double track(double x, double y, double headingRad)
+    {
+        // Choose the aim point with hysteresis around the switch line.
+        if (y > SWITCH_Y + SWITCH_BAND) aimHigh = true;
+        else if (y < SWITCH_Y - SWITCH_BAND) aimHigh = false;
+        double aimX = aimHigh ? HIGH_X : LOW_X;
+        double aimY = aimHigh ? HIGH_Y : LOW_Y;
+
+        // Bearing to target relative to the robot heading, wrapped to [-180, 180], clockwise positive.
+        double desiredRad = -(Math.atan2(aimY - y, aimX - x) - headingRad);
+        double desiredDeg = Math.toDegrees(Math.atan2(Math.sin(desiredRad), Math.cos(desiredRad)));
+
+        // Clamp to the smaller of the wanted limit and what the servo can physically reach each side.
+        double plusReach = (INVERT ? FORWARD_POSITION : 1.0 - FORWARD_POSITION) * SERVO_RANGE_DEG * GEAR_RATIO;
+        double minusReach = (INVERT ? 1.0 - FORWARD_POSITION : FORWARD_POSITION) * SERVO_RANGE_DEG * GEAR_RATIO;
+        double targetDeg = Math.max(-Math.min(LIMIT_DEG, minusReach),
+                Math.min(Math.min(LIMIT_DEG, plusReach), desiredDeg));
+
+        // Turret degrees -> servo position.
+        double offset = (targetDeg / GEAR_RATIO) / SERVO_RANGE_DEG;
+        double position = FORWARD_POSITION + (INVERT ? -offset : offset);
+        position = Math.max(0.0, Math.min(1.0, position));
+
+        turret_left.setPosition(position);
+        turret_right.setPosition(position);
+        return targetDeg;
     }
+
+
+
+
+
 
 
 
