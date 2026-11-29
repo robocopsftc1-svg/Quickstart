@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Turret.Shooter;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.commands.Commands.*;
-
+import org.firstinspires.ftc.teamcode.RobotInfo.Robot;
 @Autonomous (name="Auto", group = "OpMode")
 public class AutonomousSimple extends OpMode {
     //constants
@@ -28,7 +28,7 @@ public class AutonomousSimple extends OpMode {
     ElapsedTime runtime = new ElapsedTime();
     private Intake intakeMachine;
     private final PoseFactory p = PoseFactory.degrees();
-
+    private Robot robotMachine;
 
 
 
@@ -73,16 +73,15 @@ public class AutonomousSimple extends OpMode {
     private Command autoRoutine() {
         return sequential(
 
-                //instant(() -> intakeMachine.currentState = Intake.IntakeState.START),
-                instant(() -> shooterMachine.currentShooterState = Shooter.ShooterState.HOLD),
+                instant(() -> robotMachine.currentState = Robot.robotStates.STOP),
+
                 follow(follower, parkToScore()),
                 // Add mechanism commands here.
                 //
-                instant(() -> shooterMachine.currentShooterState = Shooter.ShooterState.FIRE),
-                //instant(() -> intakeMachine.currentState = Intake.IntakeState.BALL_DEPLOY),
+                instant(() -> robotMachine.currentState = Robot.robotStates.SHOOT),
+
                 waitMs(5000),
-                instant(() -> intakeMachine.currentState = Intake.IntakeState.STOP),
-                instant(() -> shooterMachine.currentShooterState = Shooter.ShooterState.STOP),
+                instant(() -> robotMachine.currentState = Robot.robotStates.STOP),
 
 
 
@@ -108,12 +107,15 @@ public class AutonomousSimple extends OpMode {
         follower.update();
         intakeMachine = new Intake(hardwareMap);
         shooterMachine = new Shooter(hardwareMap);
+        robotMachine = new Robot(hardwareMap);
         Command pause = waitMs(500);
     }
     @Override
     public void start(){
         //
         schedule(autoRoutine());
+        robotMachine.runFlywheel();
+        robotMachine.startApril();
     }//h
     @Override
     public void loop(){
@@ -122,7 +124,7 @@ public class AutonomousSimple extends OpMode {
         Scheduler.execute();
         intakeMachine.intakeUpdate();
         shooterMachine.update();
-
+        robotMachine.robotUpdate();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
