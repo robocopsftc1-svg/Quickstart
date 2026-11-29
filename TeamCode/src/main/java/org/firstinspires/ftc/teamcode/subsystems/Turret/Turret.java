@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.Turret;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
@@ -16,19 +17,21 @@ public class Turret
 
     double y=pinpoint.getPosY(DistanceUnit.METER);
     double heading=pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
-
+    public Turret(HardwareMap hardwareMap){
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+    }
     public double getAngle (boolean bucket)
     {
         double x2;
         double y2;
         if (bucket) {
-            x2 = (1);//replace with actual number
-            y2 = (1);//replace with actual number
+            x2 = 0;//replace with actual number
+            y2 = 0;//replace with actual number
         }
         else
         {
-            x2 = (2);//replace with actual number
-            y2 = (2);//replace with actual number
+            x2 = 1;//replace with actual number
+            y2 = 1;//replace with actual number
         }
         double dx = x2 - x;
         double dy = y2 - y;

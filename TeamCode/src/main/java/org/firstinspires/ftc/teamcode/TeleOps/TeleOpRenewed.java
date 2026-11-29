@@ -53,17 +53,28 @@ public class TeleOpRenewed extends LinearOpMode {
 
             robotMachine.runFlywheel();
             robotMachine.startApril();
+
+
             if(gamepad1.right_bumper){
-                robotMachine.runIntake();
+                robotMachine.currentState = Robot.robotStates.INTAKE;
             }
 
-            if (gamepad1.right_trigger > 0.1) {
-                robotMachine.shoot();
+            else if (gamepad1.right_trigger_pressed) {
+                robotMachine.currentState = Robot.robotStates.SHOOT;
             }
 
-            if(gamepad1.left_bumper){
-                robotMachine.expel();
+            else if(gamepad1.left_bumper){
+                robotMachine.currentState = Robot.robotStates.EXPEL;
             }
+            else{
+                robotMachine.currentState = Robot.robotStates.STOP;
+            }
+
+
+
+
+
+
             if(currentY && !lastButtonState){
                 fieldCentric = !fieldCentric;
             }
@@ -90,6 +101,8 @@ public class TeleOpRenewed extends LinearOpMode {
             }
             follower.update();
             telemetry.update();
+            robotMachine.robotUpdate();
+            robotMachine.setServos(robotMachine.powerCalc());
         }
     }
 }

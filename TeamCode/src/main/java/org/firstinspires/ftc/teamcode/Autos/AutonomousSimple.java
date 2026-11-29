@@ -34,9 +34,11 @@ public class AutonomousSimple extends OpMode {
 
     //poses (points that are used to crate points to go from a to b)
     //example poses
-    private final Pose startPose = p.of(84.7,132.3,270);
+    private final Pose startPose = p.of(133.5,64.3,180);
     private final Pose park = p.of(84.7,132.3,90);
-    private final Pose scorePose = p.of(84.08, 101.26, 270);
+
+    private final Pose control = p.of(114.58, 106.19,180);
+    private final Pose scorePose = p.of(85.86, 106.19, 270);
 
     private final Pose avoidance = p.of(113.45,102.86,270);
     //necessary for curve
@@ -64,14 +66,16 @@ public class AutonomousSimple extends OpMode {
     private Path scoreToAvoidance(){
         return line(scorePose, avoidance).linear(scorePose, avoidance);
     }
+    private Path parkToScore(){
+        return curve(startPose, control, scorePose);
+    }
     //command
     private Command autoRoutine() {
         return sequential(
 
                 //instant(() -> intakeMachine.currentState = Intake.IntakeState.START),
                 instant(() -> shooterMachine.currentShooterState = Shooter.ShooterState.HOLD),
-                follow(follower, updatedCorrectPath()),
-                follow(follower, avoidanceToScore()),
+                follow(follower, parkToScore()),
                 // Add mechanism commands here.
                 //
                 instant(() -> shooterMachine.currentShooterState = Shooter.ShooterState.FIRE),
@@ -86,6 +90,14 @@ public class AutonomousSimple extends OpMode {
                 follow(follower, avoidanceToPark())
         );
     }
+
+
+
+
+
+
+
+
 
     @Override
     public void init(){
