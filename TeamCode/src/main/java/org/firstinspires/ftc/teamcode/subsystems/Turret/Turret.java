@@ -13,12 +13,16 @@ public class Turret
     public Turret(GoBildaPinpointDriver pinpoint) {
         this.pinpoint = pinpoint;
     }
-    double x =pinpoint.getPosX(DistanceUnit.METER);//+disance
+    double x;
+    double y;
+    double heading;
 
-    double y=pinpoint.getPosY(DistanceUnit.METER);
-    double heading=pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
     public Turret(HardwareMap hardwareMap){
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        x = pinpoint.getPosX(DistanceUnit.METER);
+
+        y=pinpoint.getPosY(DistanceUnit.METER);
+        heading=pinpoint.getHeading(UnnormalizedAngleUnit.DEGREES);
     }
     public double getAngle (boolean bucket)
     {
@@ -74,5 +78,7 @@ public class Turret
     {
 
     }
+
+
 
 }

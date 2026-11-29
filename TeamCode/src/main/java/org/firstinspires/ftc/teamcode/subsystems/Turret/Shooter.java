@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -34,9 +35,16 @@ public class Shooter {
     private CRServo turret_left;
     private CRServo turret_right;
 
-    double kP = 0.8;                        // Speed multiplier (increase if too slow, decrease if it shakes)
-    double DEADBAND = Math.toRadians(1.5);  // Stop moving when within 1.5 degrees of target
-    double ZERO_OFFSET = 0.0;               // Analog angle (in radians) when turret points straight forward
+    public static double GEAR_RATIO = 3.0;     // e.g., 3.0 means servo spins 3 times per 1 turret rotation
+    public static double kP = 0.015;           // Proportional gain (increase if too slow, decrease if oscillating)
+    public static double MAX_VOLTAGE = 3.3;    // Exact max voltage from your Axon analog wire
+    public static double DEADBAND_DEG = 1.5;   // Stop moving when within +/- 1.5 degrees
+
+    // State variables to track multi-turn wrap-arounds across loop cycles
+    private double lastServoDeg = -1;
+    private int wrapCount = 0;
+
+
 
 
     public Shooter(HardwareMap hardwareMap){
@@ -54,28 +62,45 @@ public class Shooter {
     }
 
 
-    public double calculateTurretPower(double targetAngleRad, AnalogInput axonEncoder) {
-        // 1. Read current angle (0 to 2*PI) from Axon's 3.3V analog wire
-        double currentAngleRad = (axonEncoder.getVoltage() / 3.3) * (2.0 * Math.PI);
+    public double calculateTurretPower(AnalogInput axonAnalog, double targetTurretDeg) {
+        // 1. Convert current voltage (0V - 3.3V) to raw servo shaft angle (0 - 360 deg)
+        double voltage = axonAnalog.getVoltage();
+        double currentServoDeg = (voltage / MAX_VOLTAGE) * 360.0;
 
-        // 2. Wrap both angles to [-PI, PI] and find the shortest-path error
-        double current = AngleUnit.normalizeRadians(currentAngleRad - ZERO_OFFSET);
-        double target = AngleUnit.normalizeRadians(targetAngleRad);
-        double error = AngleUnit.normalizeRadians(target - current);
+        // 2. Initialize starting angle on the very first loop
+        if (lastServoDeg < 0) {
+            lastServoDeg = currentServoDeg;
+        }
 
-        // 3. Stop if close enough to prevent jitter
-        if (Math.abs(error) < DEADBAND) {
+        // 3. Detect 0 <-> 360 wrap-arounds for multi-turn gearing
+        double delta = currentServoDeg - lastServoDeg;
+        if (delta < -180.0) {
+            wrapCount++; // Crossed 360 -> 0 spinning forward
+        } else if (delta > 180.0) {
+            wrapCount--; // Crossed 0 -> 360 spinning backward
+        }
+        lastServoDeg = currentServoDeg;
+
+        // 4. Calculate total continuous servo degrees and divide by GEAR_RATIO
+        double totalServoDeg = (wrapCount * 360.0) + currentServoDeg;
+        double currentTurretDeg = totalServoDeg / GEAR_RATIO;
+
+        // 5. Compute shortest error to target angle
+        double error = targetTurretDeg - currentTurretDeg;
+
+        // 6. Stop jittering if we are close enough
+        if (Math.abs(error) < DEADBAND_DEG) {
             return 0.0;
         }
 
-        // 4. Scale error to power and clip to [-1.0, 1.0]
+        // 7. Calculate P-controller power and clamp between -1.0 and 1.0
         double power = error * kP;
-        return Range.clip(power, -1.0, 1.0);
+        return Math.max(-1.0, Math.min(1.0, power));
     }
 
     public void setServoPower(double p){
-        turret_left.setPower(p);
         turret_right.setPower(p);
+        turret_left.setPower(p);
     }
 
 

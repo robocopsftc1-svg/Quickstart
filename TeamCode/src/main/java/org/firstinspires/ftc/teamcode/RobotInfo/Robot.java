@@ -22,13 +22,9 @@ public class Robot {
     CV limelight;
     Flywheel flywheel;
     ElapsedTime shootCount;
-    AnalogInput axonEncoder;
+    AnalogInput axon;
 
 
-
-    double kP = 0.8;                        // Speed multiplier (increase if too slow, decrease if it shakes)
-    double DEADBAND = Math.toRadians(1.5);  // Stop moving when within 1.5 degrees of target
-    double ZERO_OFFSET = 0.0;               // Analog angle (in radians) when turret points straight forward
 
     Turret turret;
     public enum robotStates {
@@ -53,7 +49,7 @@ public class Robot {
         flywheel = new Flywheel(hardwareMap);
         shootCount = new ElapsedTime();
         turret = new Turret(hardwareMap);
-        axonEncoder = hardwareMap.get(AnalogInput.class, "axon");
+        axon = hardwareMap.get(AnalogInput.class, "axon");
     }
     //teleop
 
@@ -110,7 +106,7 @@ public class Robot {
     }
 
     public double powerCalc(){
-        return shooter.calculateTurretPower(turret.getAngle(true), axonEncoder);
+        return shooter.calculateTurretPower(axon, turret.getAngle(true));
     }
     public void setServos(double p){
         shooter.setServoPower(p);
