@@ -102,7 +102,7 @@ public class TeleOpRenewed extends LinearOpMode {
             follower.update();
             telemetry.update();
             robotMachine.robotUpdate();
-            robotMachine.setServos(robotMachine.powerCalc());
+            //robotMachine.setServos(robotMachine.powerCalc());
         }
     }
 }

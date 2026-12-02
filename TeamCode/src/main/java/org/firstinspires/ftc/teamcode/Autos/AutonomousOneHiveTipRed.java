@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.Autos;
-
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
@@ -14,54 +14,53 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.RobotInfo.Robot;
-@Autonomous(name="Parker", group="Auto")
-public class AutonomousParker extends OpMode {
-
+@Autonomous(name="Red Auto One tip", group = "Auto")
+public class AutonomousOneHiveTipRed extends OpMode {
+    //constants
     private Follower follower;
-    private Robot robotMachine;
+    private Robot robot;
     private final PoseFactory p = PoseFactory.degrees();
+    AutoCommands commands;
+    AutoPaths paths;
 
-    private final Pose startPose = p.of(133.1, 66.3, 180);
-    private final Pose park = p.of(132.5, 33.44, 180);
-
-    private Path park(){
-        return line(startPose, park).linear(startPose, park);
-    }
-    private Command autoRoutine(){
-        //
+    private Command AutoRoutine(){
         return sequential(
-                //
-                instant(() -> robotMachine.currentState = Robot.robotStates.STOP),
-                follow(follower, park())
+                commands.shoot(),
+                waitMs(500),
+                follow(follower, paths.parkRed())
         );
     }
+
     @Override
     public void init(){
         //
         Scheduler.reset();
         follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
+        robot = new Robot(hardwareMap);
+        commands = new AutoCommands(robot, follower);
+        paths = new AutoPaths(follower, p);
+        follower.setPose(paths.getStartBlue());
         follower.update();
-        robotMachine = new Robot(hardwareMap);
     }
     @Override
     public void start(){
-        //
-        schedule(autoRoutine());
+        schedule(AutoRoutine());
     }
     @Override
     public void loop(){
         //
-        follower.update();
         Scheduler.execute();
-        robotMachine.robotUpdate();
+        follower.update();
+        commands.update();
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("Robot state", robot.currentState);
         telemetry.update();
+
     }
 }

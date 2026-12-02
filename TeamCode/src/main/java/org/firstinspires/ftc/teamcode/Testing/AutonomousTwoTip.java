@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Autos;
+package org.firstinspires.ftc.teamcode.Testing;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.ivy.Scheduler.schedule;
@@ -12,12 +12,12 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.RobotInfo.Robot;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-
+@Autonomous(name="twotip", group="Auto")
 public class AutonomousTwoTip extends OpMode {
     //
     private Robot robotMachine;
@@ -60,6 +60,10 @@ public class AutonomousTwoTip extends OpMode {
         robotMachine = new Robot(hardwareMap);
         follower = Constants.create(hardwareMap);
         Command pause = waitMs(500);
+
+        follower.setPose(startPose);
+
+        follower.update();
 
     }
     @Override

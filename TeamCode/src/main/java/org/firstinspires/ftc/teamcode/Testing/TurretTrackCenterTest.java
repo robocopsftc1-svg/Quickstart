@@ -69,7 +69,7 @@ public class TurretTrackCenterTest extends LinearOpMode
     public void runOpMode()
     {
         PinpointPose pose = new PinpointPose(hardwareMap);
-        pose.configure();
+        //pose.configure();
 
         Servo left;
         Servo right;

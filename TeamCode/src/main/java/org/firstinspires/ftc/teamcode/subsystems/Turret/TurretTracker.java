@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.config.HardwareNames;
+import org.firstinspires.ftc.teamcode.subsystems.HardwareNames;
 
 import java.util.List;
 
@@ -138,8 +138,8 @@ public class TurretTracker
 
     public TurretTracker(HardwareMap hardwareMap)
     {
-        leftServo = hardwareMap.get(CRServo.class, HardwareNames.TURRET_LEFT);
-        rightServo = hardwareMap.get(CRServo.class, HardwareNames.TURRET_RIGHT);
+        leftServo = hardwareMap.get(CRServo.class, HardwareNames.SHOOTER_LEFTSPIN);
+        rightServo = hardwareMap.get(CRServo.class, HardwareNames.SHOOTER_RIGHTSPIN);
         leftServo.setDirection(LEFT_SERVO_DIRECTION);
         rightServo.setDirection(RIGHT_SERVO_DIRECTION);
         configurePulseRange(leftServo);

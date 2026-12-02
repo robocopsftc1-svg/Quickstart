@@ -22,7 +22,7 @@ public class Robot {
     CV limelight;
     Flywheel flywheel;
     ElapsedTime shootCount;
-    AnalogInput axon;
+    //AnalogInput axon;
 
 
 
@@ -49,7 +49,7 @@ public class Robot {
         flywheel = new Flywheel(hardwareMap);
         shootCount = new ElapsedTime();
         turret = new Turret(hardwareMap);
-        axon = hardwareMap.get(AnalogInput.class, "turret_encoder");
+        //axon = hardwareMap.get(AnalogInput.class, "turret_encoder");
     }
     //teleop
 
@@ -105,12 +105,12 @@ public class Robot {
         return limelight.megaTag2(a,b);
     }
 
-    public double powerCalc(){
-        return shooter.calculateTurretPower(axon, turret.getAngle(true));
-    }
-    public void setServos(double p){
-        shooter.setServoPower(p);
-    }
+
+
+//    public double powerCalc(){
+//        return shooter.calculateTurretPower(axon, turret.getAngle(true));
+//    }
+
 
     //autonomous
 
