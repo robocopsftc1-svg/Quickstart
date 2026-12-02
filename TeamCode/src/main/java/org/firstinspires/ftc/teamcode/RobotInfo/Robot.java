@@ -119,7 +119,7 @@ public class Robot {
             case STOP:
                 stopIntake();
                 closeStopper();
-                flowerCollect();
+                gateUp();
                 break;
 
             case EXPEL:

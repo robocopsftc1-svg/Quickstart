@@ -27,10 +27,13 @@ public class TeleOpRenewed extends LinearOpMode {
         follower = Constants.create(hardwareMap);
 
         //wait for play
+
+        robotMachine.startApril();
         waitForStart();
 
         while(opModeIsActive()){
             //played
+            robotMachine.runFlywheel();
             telemetry.addData("Right Bumper", gamepad1.right_bumper);
             telemetry.addData("Left Bumper", gamepad1.left_bumper);
 
@@ -39,7 +42,7 @@ public class TeleOpRenewed extends LinearOpMode {
                     "Intake Power",
                     robotMachine.getIntakePower()
             );
-
+            telemetry.addData("current state", robotMachine.currentState);
 
 
 
@@ -51,15 +54,14 @@ public class TeleOpRenewed extends LinearOpMode {
             double lateral = -gamepad1.left_stick_x;
             double turn = -gamepad1.right_stick_x;
 
-            robotMachine.runFlywheel();
-            robotMachine.startApril();
+
 
 
             if(gamepad1.right_bumper){
                 robotMachine.currentState = Robot.robotStates.INTAKE;
             }
 
-            else if (gamepad1.right_trigger_pressed) {
+            else if (gamepad1.right_trigger > 0.1) {
                 robotMachine.currentState = Robot.robotStates.SHOOT;
             }
 
@@ -81,7 +83,7 @@ public class TeleOpRenewed extends LinearOpMode {
             lastButtonState = currentY;
 
             if(fieldCentric){
-                ManualDrive.fieldCentric(forward, lateral, turn, follower.pose().heading());
+                follower.manual(ManualDrive.fieldCentric(forward, lateral, turn, follower.pose().heading()));
             } else{
                 follower.manual(forward,lateral, turn);
             }
@@ -102,7 +104,7 @@ public class TeleOpRenewed extends LinearOpMode {
             follower.update();
             telemetry.update();
             robotMachine.robotUpdate();
-            //robotMachine.setServos(robotMachine.powerCalc());
+
         }
     }
 }

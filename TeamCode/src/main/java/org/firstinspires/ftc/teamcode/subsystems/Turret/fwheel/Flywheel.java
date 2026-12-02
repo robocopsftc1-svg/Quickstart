@@ -22,7 +22,8 @@ public class Flywheel
         kP = 0.0026;
         kS = 0.132;
         MAX_TICKS_PER_SEC = 2437;
-        kV = (1-kS) / MAX_TICKS_PER_SEC;
+        double maxRPM = (MAX_TICKS_PER_SEC / encoderCPM) * 60.0 / gearRatio; // ~5222 RPM
+        kV = (1-kS) / maxRPM;
     }
 
     public void setPower(double power)
