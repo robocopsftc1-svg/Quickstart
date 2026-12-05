@@ -5,6 +5,8 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.RobotInfo.Robot;
 @TeleOp(name="TeleOpRenewewed", group="TeleOp")
@@ -17,7 +19,7 @@ public class TeleOpRenewed extends LinearOpMode {
 
     boolean fieldCentric = false;
     boolean lastButtonState = false;
-
+    ElapsedTime loopTimer = new ElapsedTime();
     @Override
     public void runOpMode(){
         //init
@@ -25,7 +27,7 @@ public class TeleOpRenewed extends LinearOpMode {
         robotMachine = new Robot(hardwareMap);
         telemetry.addData("Robot Activated", robotMachine);
         follower = Constants.create(hardwareMap);
-
+        double loopMs = loopTimer.milliseconds();
         //wait for play
 
         robotMachine.startApril();
@@ -34,18 +36,7 @@ public class TeleOpRenewed extends LinearOpMode {
         while(opModeIsActive()){
             //played
             robotMachine.runFlywheel();
-            telemetry.addData("Right Bumper", gamepad1.right_bumper);
-            telemetry.addData("Left Bumper", gamepad1.left_bumper);
 
-            telemetry.addData("Right Trigger", gamepad1.right_trigger);
-            telemetry.addData(
-                    "Intake Power",
-                    robotMachine.getIntakePower()
-            );
-            telemetry.addData("current state", robotMachine.currentState);
-            telemetry.addLine("CurrentRPM"+robotMachine.getFlywheelPower());
-            telemetry.addData("Counter rpm", robotMachine.getCounterPower());
-            telemetry.addData("robot state", robotMachine.currentState);
 
 
 
@@ -118,6 +109,20 @@ public class TeleOpRenewed extends LinearOpMode {
             if (visionPose != null) {
                 follower.setPose(visionPose);
             }
+            telemetry.addData("loop time ms: ", "%.2f", loopMs);
+
+            telemetry.addData("Right Bumper", gamepad1.right_bumper);
+            telemetry.addData("Left Bumper", gamepad1.left_bumper);
+            loopTimer.reset();
+            telemetry.addData("Right Trigger", gamepad1.right_trigger);
+            telemetry.addData(
+                    "Intake Power",
+                    robotMachine.getIntakePower()
+            );
+            telemetry.addData("current state", robotMachine.currentState);
+            telemetry.addLine("CurrentRPM"+robotMachine.getFlywheelPower());
+            telemetry.addData("Counter rpm", robotMachine.getCounterPower());
+            telemetry.addData("robot state", robotMachine.currentState);
             follower.update();
             telemetry.update();
             robotMachine.robotUpdate();

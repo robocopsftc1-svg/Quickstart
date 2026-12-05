@@ -15,6 +15,8 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.RobotInfo.Robot;
 @Autonomous(name="Blue Auto One tip", group = "Auto")
@@ -25,6 +27,7 @@ public class AutonomousOneHiveTipBlue extends OpMode {
     private final PoseFactory p = PoseFactory.degrees();
     AutoCommands commands;
     AutoPaths paths;
+    ElapsedTime loopTimer = new ElapsedTime();
 
     private Command AutoRoutine(){
         return sequential(
@@ -53,13 +56,17 @@ public class AutonomousOneHiveTipBlue extends OpMode {
     public void loop(){
         //
         Scheduler.execute();
+        double loopTime = loopTimer.milliseconds();
+        loopTimer.reset();
         follower.update();
         commands.update();
+
         telemetry.addData("X", follower.pose().x());
         telemetry.addData("Y", follower.pose().y());
         telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
         telemetry.addData("Follower Mode", follower.mode());
         telemetry.addData("Robot state", robot.currentState);
+        telemetry.addData("loop time", "%.2f", loopTime);
         telemetry.update();
 
     }

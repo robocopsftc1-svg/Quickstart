@@ -26,7 +26,7 @@ public class Flywheel
         shooter_driver = hwMap.get(DcMotorEx.class, "shooter_driver");
         shooter_driver_two = hwMap.get(DcMotorEx.class, "shooter_counter");
         shooter_driver.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter = new Shooter(hardwareMap);
+        shooter = new Shooter(hwMap);
         kP = 0.0026;
         kS = 0.132;//
         MAX_TICKS_PER_SEC = 2437;
