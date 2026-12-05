@@ -3,9 +3,6 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        repositories {
-            maven { url = "https://repo.dairy.foundation/releases" }
-        }
     }
 }
 
