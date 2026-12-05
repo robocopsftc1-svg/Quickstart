@@ -43,7 +43,9 @@ public class TeleOpRenewed extends LinearOpMode {
                     robotMachine.getIntakePower()
             );
             telemetry.addData("current state", robotMachine.currentState);
-
+            telemetry.addLine("CurrentRPM"+robotMachine.getFlywheelPower());
+            telemetry.addData("Counter rpm", robotMachine.getCounterPower());
+            telemetry.addData("robot state", robotMachine.currentState);
 
 
 
@@ -57,8 +59,10 @@ public class TeleOpRenewed extends LinearOpMode {
 
 
 
-            if(gamepad1.right_bumper){
-                robotMachine.currentState = Robot.robotStates.INTAKE;
+
+
+            if(gamepad1.dpad_down){
+                robotMachine.flywheelOffset-=25;
             }
 
             else if (gamepad1.right_trigger > 0.1) {
@@ -67,6 +71,19 @@ public class TeleOpRenewed extends LinearOpMode {
 
             else if(gamepad1.left_bumper){
                 robotMachine.currentState = Robot.robotStates.EXPEL;
+            }
+            else if(gamepad1.right_bumper){
+                robotMachine.currentState = Robot.robotStates.INTAKE;
+            }
+            else if(gamepad1.dpad_left){
+                robotMachine.counterOffset-=25; //counter offset test system to change counterroller speed on the fly sae as flywheelOffset
+            }
+            else if(gamepad1.dpad_right){
+                robotMachine.counterOffset+=25;
+
+            }
+            else if(gamepad1.dpad_up){
+                robotMachine.flywheelOffset+=25;
             }
             else{
                 robotMachine.currentState = Robot.robotStates.STOP;

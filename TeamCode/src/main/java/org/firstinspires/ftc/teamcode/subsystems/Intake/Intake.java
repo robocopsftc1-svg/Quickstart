@@ -50,7 +50,8 @@ public class Intake
 
 
 
-
+        left.setDirection(DcMotorSimple.Direction.REVERSE);
+        right.setDirection(DcMotorSimple.Direction.FORWARD);
 
         for (DcMotor m: new DcMotor[]{left,right})
         {

@@ -17,10 +17,10 @@ public class Stopper {
 
 
     public void open(){
-        stopper.setPosition(0.971);
+        stopper.setPosition(0.7);
     }
 
     public void close(){
-        stopper.setPosition(1);
+        stopper.setPosition(0.9);
     }
 }

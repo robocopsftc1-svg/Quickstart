@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.tel
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PwmControl;
@@ -35,7 +36,8 @@ public class Shooter {
     }
     public ShooterState currentShooterState = ShooterState.HOLD;
     private DcMotor shooter_driver;
-    private DcMotor shooter_driver_two;
+    private DcMotorEx shooter_driver_two;
+    static final double TICKS_PER_REV = 28.0;
     private DcMotor shooter_spin;
     private double power = 0.0;
     private Servo turret_left;
@@ -68,7 +70,7 @@ public class Shooter {
 
     public Shooter(HardwareMap hardwareMap){
         shooter_driver = hardwareMap.get(DcMotor.class, HardwareNames.SHOOTER_DRIVER);
-        shooter_driver_two = hardwareMap.get(DcMotor.class, "shooter_counter");
+        shooter_driver_two = hardwareMap.get(DcMotorEx.class, "shooter_counter");
         //shooter_spin = hardwareMap.get(DcMotor.class, HardwareNames.SHOOTER_SPIN);
         turret_left = hardwareMap.get(Servo.class, HardwareNames.SHOOTER_LEFTSPIN);
         turret_right = hardwareMap.get(Servo.class, HardwareNames.SHOOTER_RIGHTSPIN);
@@ -90,6 +92,7 @@ public class Shooter {
     public void runFlywheel(){
         //
         shooter_driver.setPower(SHOOTER_POWER);
+        shooter_driver_two.setPower(-SHOOTER_POWER);
     }
 
 
@@ -159,7 +162,10 @@ public class Shooter {
         turret_right.setPosition(position);
         return targetDeg;
     }
-
+    public double getCounterRPM(){
+        double ticksPerSec = shooter_driver_two.getVelocity();
+        return (ticksPerSec / TICKS_PER_REV) * 60;
+    }
 
 
 

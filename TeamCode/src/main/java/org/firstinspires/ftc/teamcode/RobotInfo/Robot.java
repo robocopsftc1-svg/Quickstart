@@ -25,7 +25,8 @@ public class Robot {
     //AnalogInput axon;
 
 
-
+    public static double flywheelOffset = 0;
+    public static double counterOffset = 0;
     Turret turret;
     public enum robotStates {
         STOP,
@@ -74,7 +75,16 @@ public class Robot {
         stopper.open();
     }
     public void runFlywheel(){
-        flywheel.setMotorRPM(4080);
+        flywheel.setMotorRPM(2100+flywheelOffset);
+        flywheel.setCounter(4200+counterOffset);
+
+    }
+
+    public double getFlywheelPower(){
+        return flywheel.getRPM();
+    }
+    public double getCounterPower(){
+        return shooter.getCounterRPM();
     }
     //shoot
     public void shoot(){
@@ -134,7 +144,7 @@ public class Robot {
             case INTAKE:
                 runIntake();
                 closeStopper();
-                gateUp();
+                //gateUp();
                 break;
         }
     }
