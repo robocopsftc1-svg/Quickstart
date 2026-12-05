@@ -28,7 +28,7 @@ public class Flywheel
         shooter_driver.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         shooter = new Shooter(hardwareMap);
         kP = 0.0026;
-        kS = 0.132;
+        kS = 0.132;//
         MAX_TICKS_PER_SEC = 2437;
         double maxRPM = (MAX_TICKS_PER_SEC / encoderCPM) * 60.0 / gearRatio; // ~5222 RPM
         kV = (1-kS) / maxRPM;
